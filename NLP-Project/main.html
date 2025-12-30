@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multilingual Speech App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 20px;
+      background: #f0f2f5;
+    }
+    h1 { color: #4CAF50; }
+    textarea { width: 80%; height: 100px; margin: 10px 0; padding: 10px; font-size: 16px; }
+    select, button { padding: 10px; font-size: 16px; margin: 5px; }
+    #recordStatus { color: #555; margin: 10px; }
+    #result { background: #fff; border: 1px solid #ccc; padding: 10px; width: 80%; margin: 10px auto; min-height: 50px; }
+    .section { margin: 30px 0; padding: 20px; background: #fff; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+  </style>
+</head>
+<body>
+  <h1>Multilingual Speech App</h1>
+  <p>Type text to speak or record your voice to convert it to text!</p>
+  <div class="section">
+    <h2>Text-to-Speech</h2>
+    <select id="ttsLang">
+      <option value="en-US">English</option>
+      <option value="de-DE">German</option>
+      <option value="fr-FR">French</option>
+      <option value="es-ES">Spanish</option>
+      <option value="hi-IN">Hindi</option>
+      <option value="ta-IN">Tamil</option>
+      <option value="it-IT">Italian</option>
+      <option value="zh-CN">Chinese</option>
+      <option value="ja-JP">Japanese</option>
+      <option value="ar-SA">Arabic</option>
+      <option value="ru-RU">Russian</option>
+      <option value="pt-PT">Portuguese</option>
+    </select>
+    <br>
+    <textarea id="ttsText" placeholder="Enter text here..."></textarea>
+    <br>
+    <button onclick="speakText()">Convert to Speech</button>
+  </div>
+  <div class="section">
+    <h2>Speech-to-Text (Live Recording)</h2>
+    <select id="sttLang">
+      <option value="en-US">English</option>
+      <option value="de-DE">German</option>
+      <option value="fr-FR">French</option>
+      <option value="es-ES">Spanish</option>
+      <option value="hi-IN">Hindi</option>
+      <option value="ta-IN">Tamil</option>
+      <option value="it-IT">Italian</option>
+      <option value="zh-CN">Chinese</option>
+      <option value="ja-JP">Japanese</option>
+      <option value="ar-SA">Arabic</option>
+      <option value="ru-RU">Russian</option>
+      <option value="pt-PT">Portuguese</option>
+    </select>
+    <br>
+    <button id="startBtn">🎙️ Start Recording</button>
+    <button id="stopBtn" disabled>⏹️ Stop Recording</button>
+    <p id="recordStatus">Not recording</p>
+    <div id="result"></div>
+  </div>
+  <script>
+    function speakText() {
+      const text = document.getElementById("ttsText").value.trim();
+      if (!text) return alert("Please enter some text!");
+      const lang = document.getElementById("ttsLang").value;
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = lang;
+      window.speechSynthesis.speak(utterance);
+    }
+    let recognition;
+    const startBtn = document.getElementById("startBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const status = document.getElementById("recordStatus");
+    const resultDiv = document.getElementById("result");
+    startBtn.onclick = () => {
+      const lang = document.getElementById("sttLang").value;
+      recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+      recognition.lang = lang;
+      recognition.interimResults = false;
+      recognition.continuous = false;
+      recognition.onstart = () => {
+        status.innerText = "🎙️ Recording...";
+        startBtn.disabled = true;
+        stopBtn.disabled = false;
+      };
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        resultDiv.innerText = transcript;
+      };
+      recognition.onerror = (event) => {
+        status.innerText = "Error: " + event.error;
+      };
+      recognition.onend = () => {
+        status.innerText = "Not recording";
+        startBtn.disabled = false;
+        stopBtn.disabled = true;
+      };
+      recognition.start();
+    };
+    stopBtn.onclick = () => {
+      if (recognition) recognition.stop();
+    };
+  </script>
+</body>
+</html>
